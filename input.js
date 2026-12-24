@@ -5,7 +5,7 @@ const HINTS = {timing:'Line straightening bar', aim:'Aim marker', drag:'Drag and
 let show = Object.fromEntries(Object.keys(HINTS).map(k=>[k,true]));
 try { Object.assign(show, JSON.parse(localStorage.getItem('fly.hints')||'{}')); } catch {}
 
-let device='mouse';                                            // whichever was used last decides the wording
+let device=matchMedia('(hover: none) and (pointer: coarse)').matches?'touch':'mouse';                                            // whichever was used last decides the wording
 const aim={az:-.25, d:16}, keys=new Set(), mouse={cast:false, mend:null, x:0, y:0}, kb={on:false, anim:null, idle:0}, pad={r2:false, flick:false, prev:[], seen:false};
 let msg='', msgLeft=0, wheelStrip=0;
 
@@ -16,9 +16,10 @@ const feet=m=>Math.round(m*3.281)+' ft';
 const WORDS={
   mouse:{cast:'Aim at the water, hold the left button, pull back, pause, push forward and let go', left:'hold the right button and flick left', right:'hold the right button and flick right', strip:'scroll down', set:'Flick the mouse up!', fight:'Hold left button to reel. Move the mouse to work the rod, scroll for drag', net:'Move the mouse up to lift the rod and net it'},
   keys: {cast:'Aim with the arrow keys. Hold Space to draw back, let go, pause, then tap Space', left:'press Q', right:'press E', strip:'press S', set:'Press W!', fight:'Hold Space to reel. Arrow keys work the rod, Z and X set the drag', net:'Hold the up arrow to lift the rod and net it'},
+  touch:{cast:'Touch the water, pull down, pause, push up and let go', left:'swipe left', right:'swipe right', strip:'hold Reel in', set:'Tap now!', fight:'Hold Reel. Slide a finger on the water to work the rod', net:'Slide a finger up to lift the rod and net it'},
   pad:  {cast:'Aim with the left stick. Hold R2, right stick back, pause, then forward', left:'hold L2 and flick the right stick left', right:'hold L2 and flick the right stick right', strip:'tap R1', set:'Flick the right stick up!', fight:'Hold R2 to reel. Right stick works the rod, L1 and R1 set the drag', net:'Push the right stick up to lift the rod and net it'},
 };
-function use(d){ if(device!==d){ device=d; if(!cast&&!drift.afloat) tell(WORDS[d].cast,12); } }
+function use(d){ if(device!==d){ device=d; document.body.classList.toggle('touch',d==='touch'); if(!cast&&!drift.afloat) tell(WORDS[d].cast,12); } }
 function chooseCast(i){ if(cast) return; castType=(i+4)%4; if(show.cast) tell(CASTS[castType].tip,4); }
 function tryCast(p){
   if(lesson.on&&!lesson.cast){ tell('No casting in this part of the lesson',2.5); return false; }
@@ -42,7 +43,7 @@ fishMsg=(k,e)=>{ if(lesson.fish(k)) return; tally.fish(k,e); guideFish(k);
 let cardT=0;
 function showCatch(e){
   const best=journal.filter(j=>j.sp===e.sp).every(j=>j.len<e.len)&&journal.some(j=>j.sp===e.sp); journal.push(e); try{ localStorage.setItem('fly.journal',JSON.stringify(journal.slice(-500))); }catch{}
-  $('cfish').src=`assets/fish/${e.sp}.webp?v=57`; $('cfish').alt=SPECIES[e.sp].name; $('cfish').style.width=clamp(38+e.len*2.3,50,92)+'%'; $('cname').textContent=SPECIES[e.sp].name; $('csize').textContent=`${inches(e.len)}, ${pounds(e.lb)}`;
+  $('cfish').src=`assets/fish/${e.sp}.webp?v=58`; $('cfish').alt=SPECIES[e.sp].name; $('cfish').style.width=clamp(38+e.len*2.3,50,92)+'%'; $('cname').textContent=SPECIES[e.sp].name; $('csize').textContent=`${inches(e.len)}, ${pounds(e.lb)}`;
   $('cinfo').textContent=`${best?'Your biggest so far. ':''}Taken on a size ${e.size} ${e.fly} in ${e.sec<90?e.sec+' seconds':Math.round(e.sec/60)+' minutes'}.`; snap=true; cardT=performance.now(); msgLeft=0; $('card').showModal();
 }
 const cardOpen=()=>$('card').open;
@@ -59,7 +60,7 @@ const spotName=j=>(SPOTS[j.spot]?.name||(j.spot?j.spot:"Baker's Hole"))+(j.river
 function openLog(tab='fish'){ if(lesson.on||cast||fight||take||menuOpen()||cardOpen()) return; statScreen.tab(tab); $('log').showModal(); }
 function fillLog(){
   const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-  $('lbest').innerHTML=Object.entries(SPECIES).map(([k,s])=>{ const a=journal.filter(j=>j.sp===k), b=a.reduce((m,j)=>!m||j.len>m.len?j:m,null); return `<figure class="${b?'':'none'}"><img src="assets/fish/${k}.webp?v=57" alt=""><figcaption><b>${s.name}</b>${b?`${a.length} landed. Biggest ${inches(b.len)}, ${pounds(b.lb)}, at ${esc(spotName(b))}`:'None yet'}</figcaption></figure>`; }).join('');
+  $('lbest').innerHTML=Object.entries(SPECIES).map(([k,s])=>{ const a=journal.filter(j=>j.sp===k), b=a.reduce((m,j)=>!m||j.len>m.len?j:m,null); return `<figure class="${b?'':'none'}"><img src="assets/fish/${k}.webp?v=58" alt=""><figcaption><b>${s.name}</b>${b?`${a.length} landed. Biggest ${inches(b.len)}, ${pounds(b.lb)}, at ${esc(spotName(b))}`:'None yet'}</figcaption></figure>`; }).join('');
   $('lrows').innerHTML=journal.slice().reverse().map(j=>`<tr><td>${new Date(j.at).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}</td><td>${SPECIES[j.sp]?.name||esc(j.sp)}</td><td>${inches(j.len)}, ${pounds(j.lb)}</td><td>${esc(j.fly)}, size ${esc(j.size)}${RODS[j.rod]?`, ${RODS[j.rod].name.split(',')[0]} rod`:''}</td><td>${esc(spotName(j))}</td><td>${esc(j.month)} ${esc(j.time)}, ${esc(j.sky)}${j.air!==undefined?`, ${esc(j.air)}\u00b0F, water ${esc(j.water)}\u00b0F`:''}</td><td>${LEVELS[j.level]?.name||''}</td></tr>`).join('');
   $('ltab').hidden=!journal.length; put('lsum',journal.length?`${journal.length} fish landed, newest first.`:'No fish yet. Every fish you land is written down here.'); $('lfoot').hidden=!journal.length;
 }
@@ -102,11 +103,11 @@ function setupInput(){
   say.tug=(k=.5)=>{ const g=activePad(); if(device==='pad' && g?.vibrationActuator?.playEffect) g.vibrationActuator.playEffect('dual-rumble',{duration:70,weakMagnitude:Math.min(1,.4+k*.6),strongMagnitude:Math.min(1,k*.6)}).catch(()=>{}); };
 
   cv.addEventListener('contextmenu',e=>e.preventDefault());
-  cv.addEventListener('pointerdown',e=>{ use('mouse'); mouse.x=e.clientX; mouse.y=e.clientY; try{ cv.setPointerCapture(e.pointerId); }catch{}
+  cv.addEventListener('pointerdown',e=>{ if(byTouch(e)){ fingerDown(e); return; } use('mouse'); mouse.x=e.clientX; mouse.y=e.clientY; try{ cv.setPointerCapture(e.pointerId); }catch{}
     if(fight){ if(e.button===0) fight.reel=true; return; }
     if(e.button===0 && !cast){ const p=pick(e.clientX,e.clientY); if(tryCast(p)){ mouse.cast=true; const h=hand(); aim.az=Math.atan2(p[0]-h[0],p[1]-h[1]); aim.d=Math.hypot(p[0]-h[0],p[1]-h[1]); } }
     if(e.button===2) mouse.mend={x:e.clientX,t:performance.now(),done:false}; });
-  addEventListener('pointermove',e=>{ const dx=e.clientX-mouse.x, dy=e.clientY-mouse.y; mouse.x=e.clientX; mouse.y=e.clientY;
+  addEventListener('pointermove',e=>{ if(byTouch(e)) return; const dx=e.clientX-mouse.x, dy=e.clientY-mouse.y; mouse.x=e.clientX; mouse.y=e.clientY;
     if(take&&!mouse.cast){ const t=performance.now(); mouse.up=dy>2?[]:(mouse.up||[]).filter(a=>t-a[1]<130); if(dy<=2) mouse.up.push([dy,t]); if(mouse.up.reduce((s,a)=>s+a[0],0)<-innerHeight*.055){ mouse.up=[]; use('mouse'); setHook(); return; } }
     if(fight){ if(device==='mouse'){ fight.up=clamp(1.12-1.25*e.clientY/innerHeight,0,1); fight.side=clamp((e.clientX/innerWidth-.5)*2.4,-1,1); } else if(Math.abs(dx)+Math.abs(dy)>6) use('mouse'); return; }
     if(mouse.cast&&!(e.buttons&1)){ mouse.cast=false; release(); }           // the button came up without telling us
@@ -114,7 +115,7 @@ function setupInput(){
     if(mouse.mend){ const m=mouse.mend, d=e.clientX-m.x, t=(performance.now()-m.t)/1000;
       if(!m.done && Math.abs(d)>innerWidth*.045){ m.done=true; startMend(Math.sign(d), clamp(Math.abs(d)/innerWidth/Math.max(t,.03)*1.1,.5,1.4)); } else if(!m.done && t>.25){ m.x=e.clientX; m.t=performance.now(); } return; }
     look.tx=S.look[0]+(e.clientX/innerWidth-.5)*.10; look.ty=S.look[1]-(e.clientY/innerHeight-.5)*.09; });
-  addEventListener('pointerup',e=>{ if(fight&&e.button===0) fight.reel=false; if(e.button===0 && mouse.cast){ mouse.cast=false; release(); } if(e.button===2) mouse.mend=null; });
+  addEventListener('pointerup',e=>{ if(byTouch(e)) return; if(fight&&e.button===0) fight.reel=false; if(e.button===0 && mouse.cast){ mouse.cast=false; release(); } if(e.button===2) mouse.mend=null; });
   addEventListener('pointercancel',()=>{ if(mouse.cast){ mouse.cast=false; release(); } mouse.mend=null; });
   addEventListener('blur',()=>{ keys.clear(); if(mouse.cast){ mouse.cast=false; release(); } mouse.mend=null; });
   addEventListener('wheel',e=>{ if(!menuOpen()) wheelStrip+=e.deltaY; },{passive:true});
@@ -129,12 +130,12 @@ function setupInput(){
     if(k==='l') toggleMenu('place'); if(k==='b') toggleMenu('box'); if(k==='j') openLog(); if(k==='v') setView(!third); if(k==='t'&&!fight&&!take&&!lesson.on){ const T=Object.keys(TIMES); trip.time=T[(T.indexOf(trip.time)+1)%T.length]; trip.today=false; $('time').value=trip.time; saveTrip(); newDay(); tell(`${TIMES[trip.time]}. ${dayWords(day)}`,4); } if(k==='m'){ setMute(!muted); tell(muted?'Sound off':'Sound on',2); } if(k==='f') $('stats').hidden=!$('stats').hidden; if(k==='h') document.body.classList.toggle('bare'); });
   addEventListener('keyup',e=>{ const k=e.key.toLowerCase(); keys.delete(k); if(k===' ') spaceUp(); });
 
-  $('casts').innerHTML=CASTS.map((c,i)=>`<li><kbd>${i+1}</kbd> ${c.name}</li>`).join('');
+  $('casts').innerHTML=CASTS.map((c,i)=>`<li><kbd>${i+1}</kbd> <span>${c.name}</span></li>`).join('');
   $('opts').innerHTML=Object.entries(HINTS).map(([k,v])=>`<label><input type="checkbox" data-k="${k}" ${show[k]?'checked':''}> ${v}</label>`).join('');
   $('opts').addEventListener('change',e=>{ show[e.target.dataset.k]=e.target.checked; try{ localStorage.setItem('fly.hints',JSON.stringify(show)); }catch{} });
   for(const [b,d] of [['placeb','place'],['boxb','box'],['gear','menu']]) $(b).addEventListener('click',()=>toggleMenu(d));
-  setupFull();
-  tell(WORDS.mouse.cast+(lesson.fresh()?'. New to this? Open Tutorial/Help':''),14);
+  document.body.classList.toggle('touch',device==='touch'); setupTouch(); setupFull();
+  tell(WORDS[device].cast+(lesson.fresh()?'. New to this? Open Tutorial/Help':''),14);
 }
 
 // Full screen: a button, and a setting that does it on the first click or key press of a visit (browsers refuse it any sooner).
@@ -182,6 +183,7 @@ function readPad(dt){
 }
 const nudgeDrag=d=>{ const m=tippetHolds(); fight.drag=clamp(fight.drag+d*m*.05,.2,m*1.1); };
 function readInput(dt){
+  readTouch(dt);
   if(fight&&!menuOpen()){ const on=(...k)=>k.some(x=>keys.has(x)), g=fight, y=on('arrowup')-on('arrowdown'), x=on('arrowright','d')-on('arrowleft','a'); if(x||y||on(' ')) use('keys');
     if(device==='keys'){ g.up=clamp(g.up+y*1.8*dt,0,1); g.side=x?clamp(g.side+x*3*dt,-1,1):g.side*(1-Math.min(1,dt*3)); g.reel=on(' '); }
     if(on('x')) nudgeDrag(dt*5); if(on('z')) nudgeDrag(-dt*5); if(wheelStrip){ nudgeDrag(-wheelStrip/100); wheelStrip=0; } readPad(dt); return; }
@@ -221,7 +223,7 @@ function drawHud(dt){
   const ten=show.fight&&fight; vis('ten',ten); if(ten){ const m=tippetHolds(), g=fight; $('tfill').style.width=clamp(g.T/m*100,0,100)+'%'; $('tdrag').style.left=clamp(g.drag/m*100,0,100)+'%'; $('ten').className='hint on '+(g.T>m*.78?'hot':g.T<.07?'loose':''); put('tnote',g.T>m*.78?'Close to breaking':g.T<.07?'Line is loose':g.out>.4?'It is taking line':!g.near?'':g.st>=.5?'Still strong. Keep the line tight':g.up<=.6?WORDS[device].net:'Hold it there'); }
   const wait=show.timing && c && c.phase==='pause'; vis('bar',wait);
   if(wait){ const T=idealPause(c.type,c.s.line), r=(clock-c.s.back.tStop)/T; $('fill').style.width=clamp(r/1.7*100,0,100)+'%'; $('bar').classList.toggle('now',Math.abs(r-1)<c.type.tol*.55); $('zone').style.left=(1-c.type.tol*.55)/1.7*100+'%'; $('zone').style.width=c.type.tol*1.1/1.7*100+'%'; }
-  $('casts').hidden=!show.names; [...$('casts').children].forEach((li,i)=>li.classList.toggle('sel',i===castType));
-  const mark=show.aim && !fight && !take && !menuOpen() && (c ? c.phase!=='loop' : device!=='mouse'); vis('aim',mark);
+  $('casts').hidden=!show.names&&device!=='touch'; drawTouch(); [...$('casts').children].forEach((li,i)=>li.classList.toggle('sel',i===castType));
+  const mark=show.aim && !fight && !take && !menuOpen() && (c ? c.phase!=='loop' : device!=='mouse'&&device!=='touch'); vis('aim',mark);
   if(mark){ const p=c?c.aim:aimPoint(), s=toScreen([p[0],p[1],0]); if(s){ $('aim').style.transform=`translate(${s[0]/cv.width*innerWidth}px,${(1-s[1]/cv.height)*innerHeight}px)`; $('aim').classList.toggle('dry',!wetAt(p)); } }
 }

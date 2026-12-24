@@ -62,7 +62,7 @@ function roomBuf(sec,bright){ return buffer(sec,2,(d,sr)=>{ let lp=0; for(let i=
 // ---- wiring ----
 const loop=(b,to,type,f,q=.7)=>{ const s=AC.createBufferSource(); s.buffer=b; s.loop=true; const g=AC.createGain(); g.gain.value=0; let n=s; if(type){ const k=AC.createBiquadFilter(); k.type=type; k.frequency.value=f; k.Q.value=q; s.connect(k); n=k; g.filter=k; } n.connect(g); g.connect(to); s.start(0,R01()*b.duration); g.src=s; return g; };
 function startSound(){
-  if(AC){ if(AC.state==='suspended'&&!document.hidden) AC.resume(); return; }
+  if(AC){ if(AC.state!=='running'&&AC.state!=='closed'&&!document.hidden) AC.resume().catch(()=>{}); return; }
   try{ AC=new (window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'}); }catch{ return; }
   const out=AC.createDynamicsCompressor(); out.threshold.value=-12; out.ratio.value=3.5; out.knee.value=14; out.attack.value=.004; bus.all=AC.createGain(); bus.all.gain.value=muted?0:1; bus.all.connect(out); out.connect(AC.destination);
   bus.duck=AC.createGain(); bus.duck.connect(bus.all); for(const k of ['water','birds','gear','music','voice']){ bus[k]=AC.createGain(); bus[k].gain.value=vol[k]; bus[k].connect(k==='music'||k==='voice'?bus.all:bus.duck); }
@@ -107,7 +107,7 @@ function soundFrame(dt){                                       // called once fo
 let lastL=null;
 // A real Hardy Angel fly reel: single clicks played as fast as the spool turns, and a recording of line being torn off for the fast runs.
 let reelNow=0, reelRun=null, reelLast=0;
-async function loadReel(){ const get=async n=>AC.decodeAudioData(await (await fetch(`assets/sounds/${n}.wav?v=57`)).arrayBuffer()); try{ const [c,r]=await Promise.all([get('reel-clicks'),get('reel-run')]); reelRun=loop(r,bus.gear); amb.one.click=c; }catch{} }
+async function loadReel(){ const get=async n=>AC.decodeAudioData(await (await fetch(`assets/sounds/${n}.wav?v=58`)).arrayBuffer()); try{ const [c,r]=await Promise.all([get('reel-clicks'),get('reel-run')]); reelRun=loop(r,bus.gear); amb.one.click=c; }catch{} }
 function click(gain,at=0,rate=1){ const c=amb.one.click; if(!c) return; let i=R01()*16|0; if(i===reelLast) i=(i+5)%16; reelLast=i; play(c,{at,gain:gain*(.8+R01()*.3),pan:.22,rate:rate*(.985+R01()*.03),from:i*.04,dur:.027}); }
 const reelRate=v=>v>0?v*26:-v*24;                        // clicks in a second for line leaving (+) or coming in (-), in metres a second
 // Winding in with no fish on: the same reel, turned gently by hand. Taps and wheel notches bring line in all at once, so they are spread over a short turn of the handle.
@@ -124,8 +124,8 @@ function reelSound(dt){
   if(!rate||fast>=1) return; const was=reelPhase; reelPhase+=rate*dt; for(let k=Math.floor(was)+1;k<=reelPhase;k++) click((out?.62:.36)*(1-fast*.8),Math.max(0,(k-was)/rate),out?.95:1); }
 
 // ---- birds and animals ----
-async function loadWild(){ try{ const r=await fetch('assets/sounds/cues.json?v=57'); if(r.ok) cues=await r.json(); }catch{} }
-function want(k){ if(k in wild||!cues[k]) return; wild[k]=null; fetch(`assets/sounds/${k}.mp3?v=57`).then(r=>r.arrayBuffer()).then(b=>AC.decodeAudioData(b)).then(b=>{ wild[k]=b; }).catch(()=>{}); }      // only what lives here this month is loaded
+async function loadWild(){ try{ const r=await fetch('assets/sounds/cues.json?v=58'); if(r.ok) cues=await r.json(); }catch{} }
+function want(k){ if(k in wild||!cues[k]) return; wild[k]=null; fetch(`assets/sounds/${k}.mp3?v=58`).then(r=>r.arrayBuffer()).then(b=>AC.decodeAudioData(b)).then(b=>{ wild[k]=b; }).catch(()=>{}); }      // only what lives here this month is loaded
 function wildOdds(d){ const i=Object.keys(TIMES).indexOf(d.time), calm=(1-.75*Math.min(1,d.mph/22))*(1-.7*d.rain)*(1-.5*d.snowfall); return Object.keys(WILD).map(k=>[k,RIVERS[d.river].quiet?.includes(k)?0:WILD[k].m[d.month]*WILD[k].when[i]*(k==='frogs'?1-.3*Math.min(1,d.mph/22):calm)]); }
 function wildLife(dt,quiet){
   const all=wildOdds(day); for(const [k,p] of all) if(p>0) want(k); const storm=day.rain>.55&&day.month>=4&&day.month<=8; if(storm) want('thunder');
@@ -144,9 +144,9 @@ function music(on){ const t=AC.currentTime; if(on&&!tune&&!tuneBusy){ tuneBusy=t
 const VOICES={am_michael:'Michael, American man',af_heart:'Heart, American woman',am_fenrir:'Fenrir, American man',bf_emma:'Emma, British woman'};
 let LINES={}, said={}, talking=null, talkEnd=0; const told={}, spoken=[], lastPick={}; let talkAt=-99;
 const theVoice=()=>VOICES[voiceName]?voiceName:'am_michael';
-async function loadVoice(){ const v=theVoice(); if(said.of===v) return; const mine=said={of:v}; try{ if(!Object.keys(LINES).length) LINES=await (await fetch('assets/voice/lines.json?v=57')).json(); }catch{ return; }
+async function loadVoice(){ const v=theVoice(); if(said.of===v) return; const mine=said={of:v}; try{ if(!Object.keys(LINES).length) LINES=await (await fetch('assets/voice/lines.json?v=58')).json(); }catch{ return; }
   const all=Object.entries(LINES).flatMap(([k,a])=>a.map((_,i)=>`${k}_${i}`)); all.sort((a,b)=>/^sample/.test(b)-/^sample/.test(a));
-  await Promise.all(all.map(k=>fetch(`assets/voice/${v}/${k}.mp3?v=57`).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>AC.decodeAudioData(b)).then(b=>{ mine[k]=b; }).catch(()=>{}))); }
+  await Promise.all(all.map(k=>fetch(`assets/voice/${v}/${k}.mp3?v=58`).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>AC.decodeAudioData(b)).then(b=>{ mine[k]=b; }).catch(()=>{}))); }
 function hush(){ if(!talking) return; const t=AC.currentTime; talking.g.gain.setTargetAtTime(0,t,.025); talking.s.forEach(s=>{ try{ s.stop(t+.15); }catch{} }); talking=null; talkEnd=0; }
 const busyTalking=()=>AC.currentTime<talkEnd;
 // key: what the tip is about. lines: one or more recordings, played one after the other. most: how often it may be said in one visit. gap: seconds before it may be said again. now: cut in.
@@ -175,6 +175,7 @@ function setupSound(){
   $('voice').innerHTML=Object.entries(VOICES).map(([k,n])=>`<option value="${k}">${n}</option>`).join(''); $('voice').value=theVoice(); const level=$('sounds').querySelector('[data-k=voice]'), dim=()=>{ level.disabled=$('voice').disabled=!voiceOn; }; dim();
   $('sounds').addEventListener('input',e=>{ const k=e.target.dataset.k; if(!k) return; vol[k]=e.target.value/100; saveSound(); if(AC&&bus[k]) bus[k].gain.setTargetAtTime(vol[k],AC.currentTime,.05); });
   $('sounds').addEventListener('change',e=>{ if(e.target.dataset.k==='gear'&&AC) for(let i=0;i<14;i++) click(.5,i*.035); if(e.target.dataset.k==='voice'||e.target.id==='voice'||e.target.id==='guideon'){ if(e.target.id==='voice') voiceName=e.target.value; if(e.target.id==='guideon'){ voiceOn=e.target.checked; dim(); if(!voiceOn&&AC) hush(); } saveSound(); if(AC&&voiceOn){ loadVoice(); const v=theVoice(); let n=0; const go=()=>{ if(theVoice()!==v||!voiceOn) return; if(said.sample_0){ delete told.sample; speak('sample','sample',{now:true}); } else if(n++<60) setTimeout(go,50); }; go(); } } if(e.target.id==='mute') setMute(e.target.checked); });
-  for(const e of ['pointerdown','keydown']) addEventListener(e,startSound,{capture:true}); document.addEventListener('visibilitychange',()=>{ if(!AC) return; if(document.hidden){ AC.suspend(); } else AC.resume(); });
+  for(const e of ['pointerdown','keydown','pointerup','touchend','click']) addEventListener(e,startSound,{capture:true});      // a phone only allows sound once the finger lifts
+  document.addEventListener('visibilitychange',()=>{ if(!AC) return; if(document.hidden){ AC.suspend(); } else AC.resume(); });
 }
 function setMute(on){ muted=on; $('mute').checked=on; saveSound(); if(on&&AC) hush(); if(AC) bus.all.gain.setTargetAtTime(on?0:1,AC.currentTime,.05); }
