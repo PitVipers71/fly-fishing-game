@@ -44,6 +44,7 @@ let touchSays=''; function drawTouch(){
 }
 let tipSeen=false; try{ tipSeen=!!localStorage.getItem('fly.turned'); }catch{}
 function setupTouch(){
+  new ResizeObserver(()=>{ const h=$('tabs').offsetHeight; if(h) document.body.style.setProperty('--tabs',h+'px'); }).observe($('tabs'));      // messages sit just below the menu buttons, however many rows they take
   const press=(el,down)=>{ el.addEventListener('pointerdown',e=>{ e.preventDefault(); e.stopPropagation(); try{ el.setPointerCapture(e.pointerId); }catch{} el.classList.add('held'); thumb.t=performance.now(); down(e.pointerId); }); for(const t of ['pointerup','pointercancel','lostpointercapture']) el.addEventListener(t,()=>el.classList.remove('held')); el.addEventListener('contextmenu',e=>e.preventDefault()); };
   press($('tleft'),id=>pressSide(-1,id)); press($('tright'),id=>pressSide(1,id)); press($('treel'),id=>{ use('touch'); if(take) setHook(); thumb.reel=id; });
   const up=e=>{ if(e.pointerId===thumb.reel) thumb.reel=null; if(e.pointerId===thumb.drag) thumb.drag=null; fingerUp(e); };

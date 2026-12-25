@@ -84,10 +84,10 @@
   .touch #task{left:calc(12px + var(--l));top:calc(10px + var(--t));padding:12px 16px}
   @media (orientation:portrait) and (max-width:700px){
     .touch #casts{left:calc(12px + var(--l));right:calc(12px + var(--r));transform:none;display:grid;grid-template-columns:1fr 1fr} .touch #casts[hidden]{display:none} .touch #casts li{white-space:normal;font-size:15px;padding:4px 8px} .touch #casts:not(.open) li{display:none} .touch #casts:not(.open) li.sel{display:grid;grid-column:1/-1;background:#0b0e1099;color:inherit;font-weight:400;min-height:42px} .touch #casts:not(.open) li.sel::before{content:none} .touch #casts:not(.open) li.sel span::before{content:"Cast: "} .touch #casts:not(.open) li.sel span::after{content:" \25B4"}
-    .touch #touch{bottom:calc(60px + var(--b))} .touch #casts.open+#touch{visibility:hidden} .touch #touch button{padding:4px 8px;min-width:0;flex:1 1 0} .touch #cue{top:calc(108px + var(--t));bottom:auto;box-sizing:border-box;max-width:calc(100vw - 24px)} .touch #bar,.touch #ten{bottom:calc(134px + var(--b))} .touch.fighting #touch{bottom:calc(30px + var(--b))} .touch.fighting #ten{bottom:calc(104px + var(--b))}
+    .touch #touch{bottom:calc(60px + var(--b))} .touch #casts.open+#touch{visibility:hidden} .touch #touch button{padding:4px 8px;min-width:0;flex:1 1 0} .touch #cue{top:calc(20px + var(--tabs,88px) + var(--t));bottom:auto;box-sizing:border-box;max-width:calc(100vw - 24px)} .touch #bar,.touch #ten{bottom:calc(134px + var(--b))} .touch.fighting #touch{bottom:calc(30px + var(--b))} .touch.fighting #ten{bottom:calc(104px + var(--b))}
     .touch #task{width:calc(100vw - 24px);max-height:34vh} .touch #ctext{grid-template-columns:1fr} .touch #letgo{grid-column:1;grid-row:auto;margin-top:12px} }
   @media (orientation:landscape) and (max-height:520px){
-    .touch #tabs button{min-height:36px;padding:3px 10px;font-size:14px} .touch #cue{top:calc(56px + var(--t));bottom:auto;font-size:15px} .touch #cue.now{font-size:22px;padding:8px 26px} .touch #bar{bottom:calc(74px + var(--b))} .touch #casts li{min-height:40px;padding:3px 10px} .touch #touch{bottom:calc(58px + var(--b))} .touch.fighting #touch{bottom:calc(20px + var(--b))} .touch.fighting #ten{bottom:calc(88px + var(--b))}
+    .touch #tabs button{min-height:36px;padding:3px 10px;font-size:14px} .touch #cue{top:calc(20px + var(--tabs,36px) + var(--t));bottom:auto;font-size:15px} .touch #cue.now{font-size:22px;padding:8px 26px} .touch #bar{bottom:calc(74px + var(--b))} .touch #casts li{min-height:40px;padding:3px 10px} .touch #touch{bottom:calc(58px + var(--b))} .touch.fighting #touch{bottom:calc(20px + var(--b))} .touch.fighting #ten{bottom:calc(88px + var(--b))}
     .touch #task{width:min(350px,46vw);max-height:calc(100vh - 135px)} .touch #task .nav{flex-wrap:nowrap} .touch #task .nav button{white-space:nowrap;padding:4px 9px} .touch #cpic{height:44vh} }
   @media (max-width:700px),(max-height:520px){ .touch #task{font-size:15px;line-height:1.35;padding:10px 14px 0} .touch #task h2{margin:4px 0;font-size:17px} .touch #task p{margin:5px 0} .touch #task .nav{position:sticky;bottom:0;background:#141a1a;margin:6px -14px 0;padding:8px 14px;gap:8px} .touch #task .nav button{min-height:40px;padding:4px 12px;font-size:14px}
     .touch:has(#task:not([hidden])) #cue{top:auto;bottom:calc(140px + var(--b))} .touch:has(#task:not([hidden])) #ten,.touch:has(#task:not([hidden])) #bar{bottom:calc(126px + var(--b))} }
@@ -161,17 +161,17 @@
 <dialog id="sure" role="alertdialog" aria-labelledby="suret" aria-describedby="surep"><h1 id="suret">Reset your journal?</h1><p id="surep"></p><div class="two"><button type="button" id="keep" autofocus>Keep my journal</button><button type="button" id="erase">Erase</button></div></dialog>
 <dialog id="card" aria-labelledby="cname"><div id="cpic"><canvas id="cback" width="640" height="300"></canvas><img id="cfish" alt=""></div><div id="ctext"><h1 id="cname"></h1><div id="csize"></div><div id="cinfo"></div><button id="letgo">Release it</button></div></dialog>
 <div id="msg">Loading the river. The first time takes about 15 seconds</div>
-<script src="cast.js?v=58"></script>
-<script src="weather.js?v=58"></script>
-<script src="spots.js?v=58"></script>
-<script src="rivers.js?v=58"></script>
-<script src="fish.js?v=58"></script>
-<script src="stats.js?v=58"></script>
-<script src="sound.js?v=58"></script>
-<script src="lessons.js?v=58"></script>
-<script src="input.js?v=58"></script>
-<script src="touch.js?v=58"></script>
-<script src="statscreen.js?v=58"></script>
-<script src="game.js?v=58"></script>
+<script src="cast.js?v=59"></script>
+<script src="weather.js?v=59"></script>
+<script src="spots.js?v=59"></script>
+<script src="rivers.js?v=59"></script>
+<script src="fish.js?v=59"></script>
+<script src="stats.js?v=59"></script>
+<script src="sound.js?v=59"></script>
+<script src="lessons.js?v=59"></script>
+<script src="input.js?v=59"></script>
+<script src="touch.js?v=59"></script>
+<script src="statscreen.js?v=59"></script>
+<script src="game.js?v=59"></script>
 </body>
 </html>

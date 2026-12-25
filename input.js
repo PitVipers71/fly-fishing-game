@@ -43,7 +43,7 @@ fishMsg=(k,e)=>{ if(lesson.fish(k)) return; tally.fish(k,e); guideFish(k);
 let cardT=0;
 function showCatch(e){
   const best=journal.filter(j=>j.sp===e.sp).every(j=>j.len<e.len)&&journal.some(j=>j.sp===e.sp); journal.push(e); try{ localStorage.setItem('fly.journal',JSON.stringify(journal.slice(-500))); }catch{}
-  $('cfish').src=`assets/fish/${e.sp}.webp?v=58`; $('cfish').alt=SPECIES[e.sp].name; $('cfish').style.width=clamp(38+e.len*2.3,50,92)+'%'; $('cname').textContent=SPECIES[e.sp].name; $('csize').textContent=`${inches(e.len)}, ${pounds(e.lb)}`;
+  $('cfish').src=`assets/fish/${e.sp}.webp?v=59`; $('cfish').alt=SPECIES[e.sp].name; $('cfish').style.width=clamp(38+e.len*2.3,50,92)+'%'; $('cname').textContent=SPECIES[e.sp].name; $('csize').textContent=`${inches(e.len)}, ${pounds(e.lb)}`;
   $('cinfo').textContent=`${best?'Your biggest so far. ':''}Taken on a size ${e.size} ${e.fly} in ${e.sec<90?e.sec+' seconds':Math.round(e.sec/60)+' minutes'}.`; snap=true; cardT=performance.now(); msgLeft=0; $('card').showModal();
 }
 const cardOpen=()=>$('card').open;
@@ -60,7 +60,7 @@ const spotName=j=>(SPOTS[j.spot]?.name||(j.spot?j.spot:"Baker's Hole"))+(j.river
 function openLog(tab='fish'){ if(lesson.on||cast||fight||take||menuOpen()||cardOpen()) return; statScreen.tab(tab); $('log').showModal(); }
 function fillLog(){
   const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-  $('lbest').innerHTML=Object.entries(SPECIES).map(([k,s])=>{ const a=journal.filter(j=>j.sp===k), b=a.reduce((m,j)=>!m||j.len>m.len?j:m,null); return `<figure class="${b?'':'none'}"><img src="assets/fish/${k}.webp?v=58" alt=""><figcaption><b>${s.name}</b>${b?`${a.length} landed. Biggest ${inches(b.len)}, ${pounds(b.lb)}, at ${esc(spotName(b))}`:'None yet'}</figcaption></figure>`; }).join('');
+  $('lbest').innerHTML=Object.entries(SPECIES).map(([k,s])=>{ const a=journal.filter(j=>j.sp===k), b=a.reduce((m,j)=>!m||j.len>m.len?j:m,null); return `<figure class="${b?'':'none'}"><img src="assets/fish/${k}.webp?v=59" alt=""><figcaption><b>${s.name}</b>${b?`${a.length} landed. Biggest ${inches(b.len)}, ${pounds(b.lb)}, at ${esc(spotName(b))}`:'None yet'}</figcaption></figure>`; }).join('');
   $('lrows').innerHTML=journal.slice().reverse().map(j=>`<tr><td>${new Date(j.at).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}</td><td>${SPECIES[j.sp]?.name||esc(j.sp)}</td><td>${inches(j.len)}, ${pounds(j.lb)}</td><td>${esc(j.fly)}, size ${esc(j.size)}${RODS[j.rod]?`, ${RODS[j.rod].name.split(',')[0]} rod`:''}</td><td>${esc(spotName(j))}</td><td>${esc(j.month)} ${esc(j.time)}, ${esc(j.sky)}${j.air!==undefined?`, ${esc(j.air)}\u00b0F, water ${esc(j.water)}\u00b0F`:''}</td><td>${LEVELS[j.level]?.name||''}</td></tr>`).join('');
   $('ltab').hidden=!journal.length; put('lsum',journal.length?`${journal.length} fish landed, newest first.`:'No fish yet. Every fish you land is written down here.'); $('lfoot').hidden=!journal.length;
 }

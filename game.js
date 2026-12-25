@@ -334,12 +334,12 @@ function program(vs, fs){
 }
 // The small server on this computer can turn a request away when many come at once, so ask again before giving up.
 // The browser keeps a copy of every spot, so moving still works if the program that serves the game stops.
-const STORE='fly?v=58', spotFiles=id=>['scene.json','scene.jpg','mask.png','water.jpg','sky.jpg','flow.png','season.png',...SPOTS[id].trees?['bare.jpg','leaf.png']:[]].map(n=>'assets/'+SPOTS[id].dir+n+'?v=58');
+const STORE='fly?v=59', spotFiles=id=>['scene.json','scene.jpg','mask.png','water.jpg','sky.jpg','flow.png','season.png',...SPOTS[id].trees?['bare.jpg','leaf.png']:[]].map(n=>'assets/'+SPOTS[id].dir+n+'?v=59');
 const kept=async url=>{ try{ return await (await caches.open(STORE)).match(url); }catch{} };
 async function keepSpots(){ try{ for(const k of await caches.keys()) if(k.startsWith('fly?')&&k!==STORE) await caches.delete(k); const c=await caches.open(STORE);
   for(const id in SPOTS) for(const u of spotFiles(id)) if(!await c.match(u)){ const a=await fetch(u,{priority:'low'}); if(a.ok) await c.put(u,a); } return true; }catch(e){ console.warn('Not every spot could be kept',e); return false; } }
 async function get(url){ for(let n=0;;n++){ try{ let a; try{ a=await fetch(url); }catch(e){ a=await kept(url); if(!a) throw e; } if(a.ok) return a; if(a.status===404) n=9; throw Error(url+' '+a.status); }catch(e){ if(n>=6) throw e; await new Promise(w=>setTimeout(w,80*2**n+Math.random()*80)); } } }
-const loadImg = async n => createImageBitmap(await (await get('assets/'+n+'?v=58')).blob(), {colorSpaceConversion:'none', premultiplyAlpha:'none'});
+const loadImg = async n => createImageBitmap(await (await get('assets/'+n+'?v=59')).blob(), {colorSpaceConversion:'none', premultiplyAlpha:'none'});
 const units={};
 function texture(unit, img, {repeat, mirror, mips=true}={}){
   const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0+unit); if(units[unit]) gl.deleteTexture(units[unit]); units[unit]=t; gl.bindTexture(gl.TEXTURE_2D,t);
@@ -638,7 +638,7 @@ function drawMan(M){
 }
 // One picture for each rod angle, all in one texture array.
 async function dressMan(){
-  const P=await (await get('assets/angler/man.json?v=58')).json(), ims=await Promise.all(P.frames.map(async f=>createImageBitmap(await (await get(`assets/angler/${f}?v=58`)).blob(),{premultiplyAlpha:'premultiply',colorSpaceConversion:'none'})));
+  const P=await (await get('assets/angler/man.json?v=59')).json(), ims=await Promise.all(P.frames.map(async f=>createImageBitmap(await (await get(`assets/angler/${f}?v=59`)).blob(),{premultiplyAlpha:'premultiply',colorSpaceConversion:'none'})));
   const t=gl.createTexture(), w=ims[0].width, h=ims[0].height, T=gl.TEXTURE_2D_ARRAY; gl.activeTexture(gl.TEXTURE0+6); units[6]=t; gl.bindTexture(T,t); gl.texStorage3D(T,4,gl.RGBA8,w,h,ims.length); ims.forEach((im,i)=>{ gl.texSubImage3D(T,0,0,0,i,w,h,1,gl.RGBA,gl.UNSIGNED_BYTE,im); im.close(); }); gl.generateMipmap(T);
   gl.texParameteri(T,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(T,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE); gl.texParameteri(T,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
   const v=[HOME[0],HOME[1],HOME[2]-2.3], dot=a=>a[0]*v[0]+a[1]*v[1]+a[2]*v[2]; man={...P,n:ims.length,raw:P.hand,rawLeft:P.left,off:[dot(P.right),dot(P.up),dot(P.fwd)]}; standMan();
@@ -649,7 +649,7 @@ function common(P){ const u=P.u; gl.uniform2f(u.uRes,cv.width,cv.height); gl.uni
 
 // Bring in one fishing spot and let go of the last one.
 async function loadSpot(id){
-  const d=SPOTS[id].dir, json=await (await get('assets/'+d+'scene.json?v=58')).json(), [scene,mask,water,sky,flow,kinds,bare,leaf]=await Promise.all(['scene.jpg','mask.png','water.jpg','sky.jpg','flow.png','season.png',...SPOTS[id].trees?['bare.jpg','leaf.png']:[]].map(n=>loadImg(d+n)));
+  const d=SPOTS[id].dir, json=await (await get('assets/'+d+'scene.json?v=59')).json(), [scene,mask,water,sky,flow,kinds,bare,leaf]=await Promise.all(['scene.jpg','mask.png','water.jpg','sky.jpg','flow.png','season.png',...SPOTS[id].trees?['bare.jpg','leaf.png']:[]].map(n=>loadImg(d+n)));
   S={...json,...SPOTS[id],id}; const c2=new OffscreenCanvas(flow.width,flow.height).getContext('2d'); c2.drawImage(flow,0,0); flowPx=c2.getImageData(0,0,flow.width,flow.height).data;
   texture(0,scene); texture(1,mask); texture(2,water); texture(3,sky); texture(4,flow,{mips:false}); texture(10,kinds); for(const b of [scene,mask,water,sky,flow,kinds]) b.close(); if(bare){ texture(12,bare); texture(13,leaf); bare.close(); leaf.close(); }
   stance(); Object.assign(aim,{az:S.aim[0],d:S.aim[1]}); [look.x,look.y]=[look.tx,look.ty]=S.look;
